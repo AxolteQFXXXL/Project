@@ -45,13 +45,13 @@ public class Operario implements Runnable{
     }
 
     private Producto crearProducto(int size){
-        Producto activo;
+        Producto activo = null;
         byte i = 0;
         if(size >=5){
 
             char aspecto = (char)('b'+ram.nextInt(2)) ;
             activo = new Producto(ram.nextInt(2,5), 'b' , aspecto);
-        }else{
+        }else if(size>=1 && size<5){
 
             char aspecto = (char)('b'+ram.nextInt(2)) ;
             activo = new Producto(ram.nextInt(2,5), 'a', aspecto);

@@ -6,35 +6,36 @@ import Control.Fabrica;
 import materias.Producto;
 
 public class Envasador implements Runnable{
+    private Fabrica miTrabajo;
     Producto[] activoEnvasar = new Producto[1];
     private int productosMax;
     private int realizados = 0;
-    private Fabrica miTrabajo;
+    private boolean [] listo = {false};
     private Random ram = new Random();
     private char miTipoProducto;
 
-    public Envasador(Fabrica f, int cant, char mi){
+    public Envasador(Fabrica f, char mi){
         this.miTrabajo=f;
-        this.productosMax=cant; this.miTipoProducto=mi;
+        this.miTipoProducto=mi;
     }
 
     @Override
     public void run() {
         String name = Thread.currentThread().getName();
         try{
-            while(realizados<productosMax){
-                miTrabajo.tomarProducto(activoEnvasar, miTipoProducto);
+            while(!listo[0]){
+                miTrabajo.tomarProducto(activoEnvasar, miTipoProducto, listo);
                 System.out.println(name+" a tomado un producto para envasar. ");
 
                 if(activoEnvasar[0]!=null) activoEnvasar[0].setSellado(ram.nextBoolean());
                 System.out.println(name+" ha sellado el producto de la ostia. ");
                 Thread.sleep(900);
 
-                miTrabajo.ingresarProductoEnvasado(activoEnvasar);
-                realizados++;
-
+                miTrabajo.ingresarProductoEnvasado(activoEnvasar, listo);
+                
                 activoEnvasar[0] = null;
-                System.out.println(name+" ha enviado su producto "+(realizados+1));
+                System.out.println(name+" ha enviado un producto ");
+                
                 Thread.sleep(400);
 
             }

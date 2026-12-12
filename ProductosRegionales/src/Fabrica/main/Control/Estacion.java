@@ -29,9 +29,11 @@ public class Estacion {
     public synchronized void tomarLosProductos()
     throws InterruptedException{
 
-        if(!enProceso) {
-            this.enProceso=true;
-            trabajo.tomarEnvasados(aRevisar);
+        if(listo[0]==0){
+            if(!enProceso) {
+                this.enProceso=true;
+                trabajo.tomarEnvasados(aRevisar);
+            }
         }
         
     }
@@ -39,27 +41,31 @@ public class Estacion {
     public void terminarDePrepararse()
     throws InterruptedException, BrokenBarrierException{
         
-        /* Aqui terminan de prepar sus instrumentos...*/
-        System.out.println(Thread.currentThread().getName()+" espera a sus companeros!!");
-        ciclo.await(); //aqui espera a su companero.
+        if(listo[0]==0){
+            /* Aqui terminan de prepar sus instrumentos...*/
+            System.out.println(Thread.currentThread().getName()+" espera a sus companeros!!");
+            ciclo.await(); //aqui espera a su companero.
+        }
         
     }
 
     public void revisarProducto()
     throws InterruptedException, BrokenBarrierException{
 
-        synchronized(this){
-            if(!yoReviso){
-                this.yoReviso=true;
-                System.out.println(Thread.currentThread().getName()+" Va a revisar Paquete!");
+        if(listo[0]==0){
+            synchronized(this){
+                if(!yoReviso){
+                    this.yoReviso=true;
+                    System.out.println(Thread.currentThread().getName()+" Va a revisar Paquete!");
 
-                aRevisar.removeIf(p-> !p.esValido(2,4, 'b'));
+                    aRevisar.removeIf(p-> !p.esValido(2,4, 'b'));
 
-                trabajo.enviarADistribucion(this.numero,listo);
-                aRevisar.clear();
-                
+                    trabajo.enviarADistribucion(this.numero,listo);
+                    aRevisar.clear();
 
-            }else System.out.println(Thread.currentThread().getName()+" yo superviso!");
+
+                }else System.out.println(Thread.currentThread().getName()+" yo superviso!");
+            }
         }
 
         revisionLista.await();

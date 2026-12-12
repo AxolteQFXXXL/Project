@@ -21,7 +21,7 @@ public class Tecnico implements Runnable{
             while(miEquipo.cerrarEstacion()!=1){
                 miEquipo.tomarLosProductos();
                 System.out.println(name+" Me voy a Alistar!!!");
-                Thread.sleep(ram.nextInt(1400, 1600));
+                Thread.sleep(ram.nextInt(1600, 2000));
                 
                 miEquipo.terminarDePrepararse();
 

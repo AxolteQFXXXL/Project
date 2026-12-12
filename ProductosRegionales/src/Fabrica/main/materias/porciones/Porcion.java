@@ -32,6 +32,6 @@ public class Porcion {
     public int getPeso(){return peso;}
     public int getProporcion(){return proporcion;}
 
-    public String toString1(int i){return "Porcion N:"+i+" Peso:"+this.peso+". Proporcion:"+this.proporcion+". ";}
-    public String toString2(int i){return "Porcion N:"+i+" Peso:"+this.estado+". Proporcion:"+true+". ";}
+    public String toString1(int i){return "Porcion N:"+i+"; Peso:"+this.peso+"; Proporcion:"+this.proporcion+".\n";}
+    public String toString2(int i){return "Porcion N:"+i+"; En estado:"+this.estado+"; Con calidad:"+true+".\n";}
 }

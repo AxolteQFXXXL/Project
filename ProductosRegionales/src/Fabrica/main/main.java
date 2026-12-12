@@ -5,6 +5,7 @@ Projecto TPO PC Fabrica de Productos Regionales
  */
 
 import java.util.concurrent.Exchanger;
+import static java.lang.IO.*;
 
 import Control.Estacion;
 import Control.Fabrica;
@@ -17,41 +18,50 @@ import materias.Bandeja;
 public class main {
     //aqui se hace el main? vamos
     //crear clases
-    void main(){
-        Exchanger<Bandeja> cambio = new Exchanger<>();
-        Fabrica fabrica = new Fabrica(3);
-        Inspector [] inspectores = new Inspector[2];
-        Operario [] operantes = new Operario[5];
-        Envasador [] envasante = new Envasador[5];
-        Thread [] hilos = new Thread[12];
-        byte pos=0, a;
-        inspectores[0] = new Inspector(cambio, fabrica, 6, 'a');
-        inspectores[1] = new Inspector(cambio, fabrica, 6, 'b');
 
-        for(a = 0; a<inspectores.length; a++) {
-            hilos[pos] = new Thread(inspectores[a], "Inspector "+a);
+    void main(){
+        int valor = Integer.parseInt(readln("Ingresar Cant de lotes de la fabrica: "));
+        int cantIns = Integer.parseInt(readln("Ingresar cant de Inspector/es de bandejas: (2 o mas par) "));
+        int lotesIns = Integer.parseInt(readln("Ingresar lotes para el/los Inspector/es de bandejas: "));
+        int cantOpe = Integer.parseInt(readln("Ingresar Cant de Operario/s de la fabrica: "));
+        int lotesOpe = Integer.parseInt(readln("Ingresar lotes para el/los Operario/s: "));
+        int cantEnv = Integer.parseInt(readln("Ingresar Cant de Envasador/es para la fabrica: "));
+        int cantEst = Integer.parseInt(readln("Ingresar Cant de Estaciones de revision:"));
+        int cantRev = Integer.parseInt(readln("Ingresar Cant de Tecnicos para cada estacion: "));
+
+
+        System.out.println("\n ~~~~COMIENZA~~~~");
+        Exchanger<Bandeja> cambio = new Exchanger<>();
+        Fabrica fabrica = new Fabrica(valor);
+        Thread [] hilos = new Thread[cantIns+cantOpe+cantEnv];
+        byte pos=0, a;
+
+        for(a = 0; a<cantIns; a++) {
+            if(a%2==0)hilos[pos] = new Thread(new Inspector(cambio, fabrica, lotesIns, 'a' ), "Inspector "+a);
+            else hilos[pos] = new Thread(new Inspector(cambio, fabrica, lotesIns, 'b' ), "Inspector "+a);
+
             pos++;
         }
         
-        for(a = 0; a<operantes.length; a++){
-            operantes[a] = new Operario(fabrica, 6);
-            hilos[pos] = new Thread(operantes[a], "Operario "+a);
+        for(a = 0; a<cantOpe; a++){
+            hilos[pos] = new Thread(new Operario(fabrica, lotesOpe), "Operario "+a);
             pos++;
         }
 
-        for(a=0; a<envasante.length; a++){
-            if(a%2==0) envasante[a] = new Envasador(fabrica, 6,'a');
-            else envasante[a] = new Envasador(fabrica, 6, 'b');
-            hilos[pos]=new Thread(envasante[a], "envasante "+a);
+        for(a = 0; a<cantEnv; a++) {
+            if(a%2==0)hilos[pos] = new Thread(new Envasador(fabrica, 'a'), "Envasador "+a);
+            else hilos[pos] = new Thread(new Envasador(fabrica, 'b' ), "Envasador "+a);
+
             pos++;
         }
 
-        crearEstaciones(fabrica, 1, 2);
         for(Thread t: hilos) t.start();
+        crearEstaciones(fabrica, cantEst, cantRev);
+
 
     }
 
-     //  DEBERIA ESTAR EN EL MAIN!!!!
+     //  Se crea una estacion para cada camada de Tecnicos!!!!
     private void crearEstaciones(Fabrica fabric,int cant, int cantEmp){
         Tecnico [] tecnicos = new Tecnico[cantEmp];
         Thread [] hilosT = new Thread[cantEmp];

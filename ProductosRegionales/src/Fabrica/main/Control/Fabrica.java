@@ -30,6 +30,8 @@ public class Fabrica {
     //private Random ram = new Random();
     private int loteDelDia;
     private int loteActual=0;
+    private int productoIngre=0;
+    private int productoEnvasados=0;
     /*
      * materialYCinta[0] se refiere a llamar a operarios para que puedan tomar porciones
      * materialYCinta[1] se refiere a que hay espacio en la cinta
@@ -54,7 +56,7 @@ public class Fabrica {
 
             ingredientes.addAll(contenido);
            // materialYCinta[0].signalAll();
-            
+
 
         }
         finally{
@@ -72,7 +74,7 @@ public class Fabrica {
     public void tomarPorcionElaborar(ArrayList<Porcion> porcino, int cantATomar){
         etapa[0].lock();
         try{
-            
+
             while(ingredientes.isEmpty()) materialYCinta[0].await();
             //porcino[1]=(ingredientes.getFirst());
             byte i = 1;
@@ -81,8 +83,8 @@ public class Fabrica {
                 ingredientes.removeFirst();
                 i++;
             }
-            
-            
+
+
         }catch(InterruptedException e){e.printStackTrace();}
         finally{
             if(ingredientes.isEmpty()) masMaterial.signal();
@@ -98,39 +100,44 @@ public class Fabrica {
     public void ponerProducto(Producto activo){
         etapa[1].lock();
         try{
-            
+
             while(cinta.remainingCapacity()==0) materialYCinta[1].await();
 
-            cinta.add(activo);
-            materialYCinta[2].signalAll();
-            
+            if(activo!=null){
+                cinta.add(activo);
+                productoIngre++;
+                materialYCinta[2].signalAll();
+            }
+
 
         }catch(InterruptedException e){e.printStackTrace();}
+
         finally{
-            
+
             etapa[1].unlock();
         }
 
     }
 
     /**
-     * 
+     *
      * @param activito
      * @param miTipo
      */
-    public void tomarProducto(Producto[]activito, char miTipo){
+    public void tomarProducto(Producto[]activito, char miTipo, boolean [] listo){
         etapa[1].lock();
-        byte val = 1;
+        byte val =1;
         try{
-            
-            while(cinta.isEmpty() || cinta.peek().getTipo() !=miTipo && val ==1) {
-                materialYCinta[2].await(12000, TimeUnit.MILLISECONDS);
+
+            while((cinta.isEmpty() || cinta.peek().getTipo()!=miTipo) && val>=0) {
+                materialYCinta[2].await(9200, TimeUnit.MILLISECONDS);
                 val--;
             }
-
-            if(!cinta.isEmpty())activito[0]=cinta.take();
-            materialYCinta[1].signal();
             
+            if(productoEnvasados<productoIngre){
+                if(!cinta.isEmpty()) activito[0]=cinta.take();
+                materialYCinta[1].signal();
+            }else listo[0]=true;
 
         }catch(InterruptedException e){e.printStackTrace();}
         finally{
@@ -140,39 +147,54 @@ public class Fabrica {
         }
     }
 
-    public void ingresarProductoEnvasado(Producto[]envasadito){
+    public void ingresarProductoEnvasado(Producto[]envasadito, boolean [] listo){
         etapa[2].lock();
+        byte val =1;
          try{
-            while(cajaDeEnvasados.size()>=15) cajaVacia.await();
-            if(envasadito[0]!=null)cajaDeEnvasados.addFirst(envasadito[0]);
-    
-            if(cajaDeEnvasados.size()==15){
+            while(cajaDeEnvasados.size()>=15 && val>=0){
+                cajaVacia.await();
+                val--;
+            }
+
+            if(envasadito[0]!=null){ //ingresa el producto envasado para enviar a rivision
+                cajaDeEnvasados.addFirst(envasadito[0]);
+                productoEnvasados++;
+            }
+
+            if(cajaDeEnvasados.size()==15){ //si la caja de envasados llega a su limite entonces se ingresa a revision para los tecnicos
                 listadoEnvasados.addFirst(cajaDeEnvasados);
                 cajaDeEnvasados.clear();
                 listadoDisponible.signalAll();
             }
-            
 
-        }catch(InterruptedException e){e.printStackTrace();}
+            if(productoEnvasados>=productoIngre) listo[0] = true;
+
+
+        }catch(IllegalStateException st){etapa[2].unlock();}
+
+        catch(InterruptedException e){e.printStackTrace();}
         finally{
-            
+
             etapa[2].unlock();
         }
     }
 
     public void tomarEnvasados(ArrayList<Producto> aRevisar){
         etapa[2].lock();
-
+        byte val =1;
         try{
-            
-            while(listadoEnvasados.isEmpty()) listadoDisponible.await();
+
+            while(listadoEnvasados.isEmpty() && val >=0){
+                listadoDisponible.await(12000, TimeUnit.MILLISECONDS);
+                val--;
+            }
 
             if(!listadoEnvasados.isEmpty()) {
                 aRevisar.addAll(listadoEnvasados.getFirst());
                 listadoEnvasados.removeFirst();
             }
             cajaVacia.signalAll();
-            
+
 
         }catch(InterruptedException e){e.printStackTrace();}
         finally{
@@ -186,8 +208,9 @@ public class Fabrica {
 
         System.out.println("La entacion:"+valor+" inspecciono y ha enviado lote!");
         this.loteActual++;
-        if(loteActual<loteDelDia){listo[0] = 1;}
-        
+
+        if(loteActual>=loteDelDia){listo[0] = 1;}
+
         etapa[2].unlock();
     }
 
