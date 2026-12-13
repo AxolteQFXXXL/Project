@@ -69,9 +69,11 @@ public class Estacion {
         }
 
         revisionLista.await();
+
         this.yoReviso=false;
         this.enProceso=false;
-        
+
+        revisionLista.await(); //Evita que el hilo que tengo CPU entre de nuevo a tomar Caja
     }
 
 }

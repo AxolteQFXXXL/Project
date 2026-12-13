@@ -130,7 +130,7 @@ public class Fabrica {
         try{
 
             while((cinta.isEmpty() || cinta.peek().getTipo()!=miTipo) && val>=0) {
-                materialYCinta[2].await(9200, TimeUnit.MILLISECONDS);
+                materialYCinta[2].await(7000, TimeUnit.MILLISECONDS);
                 val--;
             }
             
@@ -185,7 +185,7 @@ public class Fabrica {
         try{
 
             while(listadoEnvasados.isEmpty() && val >=0){
-                listadoDisponible.await(12000, TimeUnit.MILLISECONDS);
+                listadoDisponible.await(7000, TimeUnit.MILLISECONDS);
                 val--;
             }
 
